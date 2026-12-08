@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IBA 칵테일 암기장</title>
+<meta name="claude:search" content="국제바텐더협회(IBA) 공식 칵테일 102종의 레시피를 외우는 학습 페이지입니다. 조주 실습에서는 칵테일 이름을 보고 조주법, 글라스, 가니쉬, 재료와 ml 용량을 직접 골라 즉시 채점받고, 전체 레시피를 IBA 분류·베이스·기법·글라스별로 묶어 볼 수 있습니다. 각 칵테일은 글라스 그림에 재료 비율이 색 띠로 채워져 보입니다. 칵테일 레시피 암기장, 바텐더 연습 도구와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE everyday study, lively but tidy
+   IDEA a bartender's spec card: the glass drawn with each pour as a coloured band
+   PICTURE the large glass on the current card, filled to the recipe's ratio, garnish on the rim
+   COLOUR white ground, calm navy band, lime for right, soft red only for wrong; night is deep navy
+   TYPE Black Han Sans display + Noto Sans KR
+   LAYOUT red header band with tabs; card = glass left, spec right; phone stacks glass, spec, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1320);--ink:light-dark(#141a26,#e8edf5);--sub:light-dark(#566173,#9ba7b9);--red:#2c4d80;--redk:light-dark(#24426f,#a9c2ec);--bad:#cf5462;--badk:light-dark(#b23a49,#ff95a2);--lime:light-dark(#4f8f14,#9bd84a);--limebg:light-dark(#eef7e2,#1f2b12);--tint:light-dark(#eef2f8,#172034);--line:light-dark(#dce3ee,#2b3550);--glass:light-dark(#f5f8fb,#1a2234);--okbg:light-dark(#d9efbf,#24391a);--ngbg:light-dark(#f9dde1,#3d1a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 28px;padding-block:26px 0}
+.top h1{font-size:clamp(32px,5vw,46px);flex:1 1 300px}
+.top h1 small{display:block;font:500 15px/1.4 "Noto Sans KR",sans-serif;opacity:.88;margin-top:8px}
+.prog{flex:0 1 300px;font-size:14px;padding-bottom:4px}
+.prog b{font-size:22px}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:6px}
+.sessrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:13px}
+.nsb{border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;border-radius:999px;min-height:32px;padding:0 12px;font-size:13px;font-weight:700}
+.nsb.arm{background:#fff;color:var(--redk)}
+.synct{font-size:12.5px;opacity:.85;margin-top:5px}
+.bar i{display:block;height:100%;background:#d8f5a8;border-radius:5px;transition:width .4s}
+.setsw{display:inline-flex;margin-top:12px;border:1.5px solid rgba(255,255,255,.55);border-radius:10px;overflow:hidden;font:700 14px/1 "Noto Sans KR",sans-serif}
+.setsw button{border:0;background:none;color:#fff;min-height:40px;padding:0 14px;opacity:.85}
+.setsw button[aria-pressed=true]{background:#fff;color:var(--redk);opacity:1}
+.tabs{flex-basis:100%;display:flex;gap:6px;margin-top:6px}
+.tabs button{border:0;background:transparent;color:#fff;padding:12px 18px 14px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px;opacity:.85}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--redk);opacity:1}
+</style>
+<header class="top"><div class="wrap">
+  <h1><span id="hTitle">IBA 칵테일 암기장</span><small id="hSub">국제바텐더협회 공식 칵테일 102종 · 용량 ml</small><span class="setsw" role="group" aria-label="레시피 세트"><button data-set="iba">IBA 102종</button><button data-set="jjg">조주기능사 40종</button></span></h1>
+  <div class="prog"><span id="pgTxt"><b>0</b> / 102 외움</span><div class="bar"><i id="pgBar" style="width:0"></i></div><div class="sessrow"><span id="sessInfo"></span><button id="newSess" class="nsb" type="button">새 회차 시작</button></div><div id="syncTxt" class="synct">이 브라우저에만 저장 중</div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="make" aria-selected="true">조주 실습</button>
+    <button role="tab" data-v="list" aria-selected="false">전체 레시피</button>
+    <button role="tab" data-v="log" aria-selected="false">회차 기록</button>
+  </nav>
+</div></header>
+
+<style>
+.opts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:18px;border-bottom:1px solid var(--line)}
+.opts label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub)}
+select,input[type=search]{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;min-height:40px;padding:0 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hide{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--sub)}
+.tog{border:1.5px solid var(--line);background:none;border-radius:999px;min-height:36px;padding:0 12px;font-size:14px}
+.tog[aria-pressed=true]{border-color:var(--red);background:var(--tint);color:var(--redk);font-weight:700}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,4vw,48px);padding-block:26px}
+.fig{background:var(--tint);border-radius:22px;display:grid;place-items:center;min-height:380px;padding:18px;position:relative}
+.fig svg{width:min(100%,330px);height:auto;max-height:420px}
+.fig .gname{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:14px;color:var(--sub)}
+.ph{text-align:center;color:var(--sub)}
+.ph .q{font:400 110px/1 "Black Han Sans",sans-serif;color:var(--red);opacity:.25}
+.info .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--redk);font-weight:700;font-size:13px}
+.chip.ok{background:var(--limebg);color:var(--lime)}
+.info h2{font-size:clamp(36px,5.4vw,52px);margin:10px 0 4px}
+.info .en{color:var(--sub);font-size:17px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.row>span{color:var(--sub);font-size:14px;padding-top:2px}
+.row strong{font-weight:700;font-size:17px}
+.peek{border:1.5px dashed var(--red);background:var(--tint);color:var(--redk);border-radius:10px;min-height:40px;padding:0 14px;font-weight:700;font-size:14px}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:3px 0}
+.ing i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
+.ing b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:48px;padding:0 18px;font-weight:700}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1 1 140px}
+.btn.yes{background:var(--lime);border-color:var(--lime);color:#fff}
+.btn.no{border-color:var(--bad);color:var(--badk)}
+.btn:disabled{opacity:.4;cursor:default}
+.count{font-size:14px;color:var(--sub);margin-top:12px}
+.empty{padding:60px 0;text-align:center;color:var(--sub)}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:260px}.fig svg{max-height:270px}}
+</style>
+<main>
+<style>
+.mk{padding-block:18px 8px}
+.mkhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+.mkhead h2{font-size:clamp(32px,5vw,48px);margin-top:6px}
+.nav{display:flex;flex-wrap:wrap;gap:8px}
+.nav .btn{min-height:44px;padding:0 14px}
+.panels{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px;margin-top:14px;align-items:start}
+.lcol{display:grid;gap:12px}
+.cat{margin-top:2px;border-top:1px solid var(--line)}
+.cat:first-child{border-top:0}
+.ch.sm{min-height:36px;padding:0 10px;font-size:13.5px}
+.picked{background:var(--tint);border-radius:12px;padding:8px 10px}
+.gg{margin-bottom:8px}
+.gl{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:4px}
+.gtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
+.ch.gt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border-radius:12px;padding:8px 4px 6px;min-height:74px;font-size:12.5px;line-height:1.2}
+.ch.gt svg{width:30px;height:38px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);font-size:13px;font-weight:700;color:var(--sub)}
+.pill.on{background:var(--lime);border-color:var(--lime);color:#fff}
+.ingwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,17em);gap:12px;align-items:start}
+.ingbox{max-height:min(620px,calc(100svh - 230px));overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
+.ingbox .cat:first-child{margin-top:0}
+.pickcol .picked li{grid-template-columns:minmax(0,1fr) auto}
+.pickcol .picked li span{font-weight:700}
+.amts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.am{min-height:36px;min-width:44px;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;font-variant-numeric:tabular-nums}
+.am[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.picked li{border-radius:10px;padding:6px 8px;border:1.5px solid transparent;background:var(--bg)}
+.picked li.good{background:var(--okbg);border-color:var(--lime)}
+.picked li.bad{background:var(--ngbg);border-color:var(--bad)}
+.picked li.ansrow{background:var(--okbg);border:2px dashed var(--lime)}
+.picked li small{font-weight:500;color:var(--lime);font-size:12px}
+.am.ans{background:var(--okbg);border:2px dashed var(--lime);font-weight:700}
+.ch.good,.ch.good[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#fff}
+.ch.bad,.ch.bad[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.cath{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:6px 0;min-height:36px;font-size:14px;font-weight:700;color:var(--ink);text-align:left}
+.cath small{font-weight:500;color:var(--sub);font-size:13px}
+.cath i{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 2px;transition:transform .15s}
+.cath[aria-expanded=false] i{transform:rotate(-45deg);margin-bottom:0}
+.cat .chips{margin-bottom:4px}
+.am:disabled{cursor:default}
+.pick0{margin:0;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+@media(max-width:900px){.ingwrap{grid-template-columns:minmax(0,1fr)}.pickcol{order:-1;position:sticky;top:0;z-index:2;background:var(--bg);padding-block:4px}.ingbox{max-height:55svh}}
+.pn{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.pn h3{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.pn h3 span{font-weight:500;font-size:13px;color:var(--sub)}
+.pn.ok{border-color:var(--lime);background:var(--limebg)}
+.pn.ok h3 span{color:var(--lime);font-weight:700}
+.pn.ng{border-color:var(--bad);background:var(--ngbg)}
+.pn.ng h3 span{color:var(--badk);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ch{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 12px;font-size:14px}
+.ch[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ch.ans{background:var(--okbg);border:2px dashed var(--lime);color:var(--ink);font-weight:700}
+.rev .ch:not(.ans):not(.good):not(.bad){opacity:.3}
+.rev .ch.bad{opacity:.75}
+.ansfig{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;background:var(--okbg);border-radius:12px;padding:10px;font-size:14px}
+.ansfig svg{width:96px;height:auto}
+.ansfig b{font-size:15px}
+.ch:disabled{cursor:default}
+.gch{display:inline-flex;align-items:center;gap:4px;padding-left:8px}
+.gch svg{width:16px;height:22px;flex:none}
+.picked{list-style:none;margin:0 0 4px;display:grid;gap:6px}
+.picked li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:14px}
+.picked .rm{border:0;background:none;color:var(--sub);min-height:36px;padding:0 8px;font-size:13px}
+.fix{color:var(--sub);font-size:13px}
+.ansl li b.o{color:var(--lime)}
+.ansl li b.x{color:var(--badk)}
+.mkbar{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap;background:var(--tint);border-radius:14px;padding:8px 12px}
+.mkbar.win{background:var(--okbg)}
+.mkbar .btn{min-height:44px}
+.mkbar svg{width:40px;height:auto}
+.mkbar .sc{flex:1 1 180px}
+.mkbar .sc b{font:400 24px "Black Han Sans",sans-serif;color:var(--redk)}
+.mkbar .sc{font-size:14px}
+.mkbar .btn.main{flex:0 1 220px}
+@media(max-width:760px){.panels{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-make" class="wrap"><div id="make" class="mk"></div></section>
+
+
+<style>
+.lt{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:18px;border-bottom:1px solid var(--line)}
+.lt input{flex:1 1 240px}
+.grp h3{font:400 26px/1.1 "Black Han Sans",sans-serif;margin:30px 0 12px;display:flex;gap:10px;align-items:baseline}
+.grp h3 span{font:500 14px "Noto Sans KR",sans-serif;color:var(--sub)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg)}
+.it svg{width:72px;height:auto}
+.it h4{margin:0;font-size:18px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.it .m{font-size:13px;color:var(--sub);margin:2px 0 6px}
+.it .ing li{font-size:14px;padding:1px 0}
+.it .go{margin-top:8px;border:0;background:none;color:var(--redk);font-weight:700;font-size:14px;padding:6px 0;min-height:36px}
+foot,.foot{display:block;color:var(--sub);font-size:13px;padding-block:28px 36px;border-top:1px solid var(--line);margin-top:30px}
+</style>
+<section id="v-list" class="wrap" hidden>
+  <div class="lt">
+    <input type="search" id="q" placeholder="이름, 재료, 글라스, 가니쉬로 찾기">
+    <label style="font-size:14px;color:var(--sub);display:flex;gap:6px;align-items:center">묶어 보기 <select id="grp"><option value="cat">IBA 분류별</option><option value="base">베이스별</option><option value="method">조주기법별</option><option value="glass">글라스별</option></select></label>
+  </div>
+  <div id="list"></div>
+</section>
+<style>
+.lg{padding-block:22px 8px;display:grid;gap:12px;max-width:860px}
+.rd{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.rd.cur{border-color:var(--red);background:var(--tint)}
+.rdh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.rdh h3{font:400 24px/1.1 "Black Han Sans",sans-serif;margin:0}
+.rdh span{font-size:14px;color:var(--sub)}
+.rdn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 8px;font-size:13px;color:var(--sub)}
+.rdn b{display:block;font:400 24px/1.1 "Black Han Sans",sans-serif;color:var(--ink)}
+.bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--lime)}
+.rdw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--sub)}
+</style>
+<section id="v-log" class="wrap" hidden><div id="log" class="lg"></div></section>
+</main>
+<div class="wrap"><p class="foot">국제바텐더협회(IBA) 공식 칵테일 목록 102종(<a href="https://iba-world.com/cocktails/all-cocktails/">iba-world.com</a>)을 기준으로 정리했습니다. 용량은 IBA 표기대로 ml입니다. 표기만 다른 재료는 하나로 묶었습니다. 예를 들어 Gin, Dry Gin, London Dry Gin은 “진”, Sugar Syrup과 Simple Syrup은 “슈거 시럽”, 여러 종류의 설탕은 “설탕”으로 묶었어요. “(선택)”은 IBA가 선택 사항으로 적은 재료나 가니쉬라서 넣지 않아도 정답입니다. IBA가 글라스를 지정하지 않은 칵테일은 글라스 칸이 자동으로 통과됩니다. 풀이 기록은 회차별로 로그인한 내 계정에 저장되어 다른 기기에서도 이어집니다(나만 볼 수 있어요).</p></div>
+
+<script>
+{
+// [id, 한글명, English, 분류 U/C/N, 베이스, 글라스(null=지정 없음), 기법(+로 연결), 가니쉬(그룹 & / 대안 | / 앞 ?=선택), 재료[[이름 또는 [대안], 용량, 선택여부]]]
+const RAW_IBA=[
+['alexander','알렉산더','Alexander','U','브랜디·코냑','cocktail','셰이크','넛맥',[['코냑',30],['크렘 드 카카오 (브라운)',30],['생크림',30]]],
+['americano','아메리카노','Americano','U','리큐어·아페리티보','oldf','빌드','오렌지 슬라이스 & 레몬 제스트',[['캄파리',30],['스위트 베르무트',30],['소다수','약간 (Splash)']]],
+['angelface','엔젤 페이스','Angel Face','U','진','cocktail','셰이크','',[['진',30],['애프리콧 브랜디',30],['칼바도스',30]]],
+['aviation','에비에이션','Aviation','U','진','cocktail','셰이크','?체리',[['진',45],['마라스키노',15],['레몬 주스',15],['크렘 드 비올렛','1 바스푼']]],
+['beesknees','비즈 니즈','Bee\'s Knees','N','진','cocktail','셰이크','?레몬 제스트|오렌지 제스트',[['진',52.5],['꿀 시럽','2 tsp'],['레몬 주스',22.5],['오렌지 주스',22.5]]],
+['bellini','벨리니','Bellini','C','와인·스파클링','flute','스터','',[['프로세코',100],['백도 퓨레',50]]],
+['betweensheets','비트윈 더 시트','Between the Sheets','U','럼','cocktail','셰이크','',[['화이트 럼',30],['코냑',30],['트리플 섹',30],['레몬 주스',20]]],
+['blackrussian','블랙 러시안','Black Russian','C','보드카','oldf','빌드','',[['보드카',50],['커피 리큐어',20]]],
+['bloodymary','블러디 메리','Bloody Mary','C','보드카','oldf','스터','셀러리 & ?레몬 웨지',[['보드카',45],['토마토 주스',90],['레몬 주스',15],['우스터 소스','2 대시'],['타바스코·셀러리 솔트·후추','기호에 맞게']]],
+['boulevardier','불바디에','Boulevardier','U','위스키','cocktail','스터','오렌지 제스트',[[['버번 위스키','라이 위스키'],45],['캄파리',30],['스위트 베르무트',30]]],
+['bramble','브램블','Bramble','N','진','oldf','셰이크+플로트','?레몬 슬라이스 & ?블랙베리',[['진',50],['레몬 주스',25],['슈거 시럽',12.5],['크렘 드 뮈르',15]]],
+['brandycrusta','브랜디 크러스타','Brandy Crusta','U','브랜디·코냑','cocktail','스터','설탕 리밍 & 오렌지 제스트|레몬 제스트',[['브랜디',52.5],['마라스키노',7.5],['오렌지 큐라소','1 바스푼'],['레몬 주스',15],['슈거 시럽','1 바스푼'],['아로마틱 비터스','2 대시']]],
+['caipirinha','카이피리냐','Caipirinha','C','기타 증류주','oldf','머들+빌드','',[['카샤사',60],['라임 (통)','1 개'],['설탕','4 tsp']]],
+['canchanchara','칸찬차라','Canchanchara','N','기타 증류주',null,'빌드','라임 웨지',[['쿠바 아과르디엔테',60],['라임 주스',15],['생꿀',15],['물',50]]],
+['cardinale','카르디날레','Cardinale','C','진','cocktail','스터','레몬 제스트',[['진',40],['드라이 베르무트',20],['캄파리',10]]],
+['casino','카지노','Casino','U','진','oldf','셰이크','레몬 제스트 & 체리',[['올드 톰 진',40],['마라스키노',10],['레몬 주스',10],['오렌지 비터스','2 대시']]],
+['champagnecocktail','샴페인 칵테일','Champagne Cocktail','C','와인·스파클링','flute','빌드','오렌지 제스트 & 체리',[['샴페인',90],['코냑',10],['앙고스투라 비터스','2 대시'],['그랑 마니에르','몇 방울',1],['각설탕','1 개']]],
+['chartreuseswizzle','샤르트뢰즈 스위즐','Chartreuse Swizzle','N','리큐어·아페리티보','highball','스위즐','민트 & 넛맥',[['그린 샤르트뢰즈',45],['파인애플 주스',30],['라임 주스',22.5],['팔레르넘',15]]],
+['cloverclub','클로버 클럽','Clover Club','U','진','cocktail','셰이크','라즈베리',[['진',45],['라즈베리 시럽',15],['레몬 주스',15],['달걀흰자','몇 방울']]],
+['corpsereviver2','콥스 리바이버 #2','Corpse Reviver #2','C','진','cocktail','셰이크','오렌지 제스트',[['진',30],['쿠앵트로',30],['릴레 블랑',30],['레몬 주스',30],['압생트','1 대시']]],
+['cosmopolitan','코스모폴리탄','Cosmopolitan','C','보드카','cocktail','셰이크','레몬 제스트',[['시트론 보드카',40],['쿠앵트로',15],['라임 주스',15],['크랜베리 주스',30]]],
+['cubalibre','쿠바 리브레','Cuba Libre','C','럼','highball','빌드','라임 웨지',[['화이트 럼',50],['콜라',120],['라임 주스',10]]],
+['daiquiri','다이키리','Daiquiri','U','럼','cocktail','셰이크','',[['화이트 럼',60],['라임 주스',20],['설탕','2 바스푼']]],
+['darknstormy','다크 앤 스토미','Dark \'N\' Stormy','N','럼','highball','빌드+플로트','라임 웨지|라임 슬라이스',[['고슬링스 럼',60],['진저 비어',100]]],
+['donsdaiquiri','돈스 스페셜 다이키리','Don\'s Special Daiquiri','N','럼','goblet','블렌드','패션프루트',[['골드 자메이카 럼',30],['화이트 럼',15],['패션프루트 시럽',15],['라임 주스',15],['꿀 시럽',15]]],
+['drymartini','드라이 마티니','Dry Martini','U','진','cocktail','스터','레몬 제스트|그린 올리브',[['진',60],['드라이 베르무트',10]]],
+['espressomartini','에스프레소 마티니','Espresso Martini','N','보드카','cocktail','셰이크','커피 원두',[['보드카',50],['커피 리큐어',30],['슈거 시럽',10],['에스프레소','1 샷']]],
+['fernandito','페르난디토','Fernandito','N','리큐어·아페리티보','oldf','빌드','',[['페르넷 브랑카',50],['콜라','채우기 (Top)']]],
+['french75','프렌치 75','French 75','C','진','flute','셰이크+빌드','',[['진',30],['레몬 주스',15],['슈거 시럽',15],['샴페인',60]]],
+['frenchconnection','프렌치 커넥션','French Connection','C','브랜디·코냑','oldf','빌드','',[['코냑',35],['아마레토',35]]],
+['frenchmartini','프렌치 마티니','French Martini','N','보드카','cocktail','셰이크','레몬 제스트',[['보드카',45],['라즈베리 리큐어',15],['파인애플 주스',15]]],
+['garibaldi','가리발디','Garibaldi','C','리큐어·아페리티보','highball','빌드','오렌지 웨지',[['캄파리',45],['오렌지 주스',120]]],
+['ginbasilsmash','진 바질 스매시','Gin Basil Smash','N','진','cocktail','셰이크','',[['진',60],['레몬 주스',22.5],['슈거 시럽',22.5],['바질 잎','10 장']]],
+['ginfizz','진 피즈','Gin Fizz','U','진','highball','셰이크+빌드','레몬 슬라이스 & ?레몬 제스트',[['진',45],['레몬 주스',30],['슈거 시럽',10],['소다수','약간 (Splash)']]],
+['grandmargarita','그랑 마르가리타','Grand Margarita','N','테킬라·메스칼','oldf','셰이크','소금 리밍 & 라임 슬라이스',[['테킬라',45],['그랑 마니에르',30],['라임 주스',15]]],
+['grasshopper','그래스호퍼','Grasshopper','C','리큐어·아페리티보','cocktail','셰이크','?민트',[['크렘 드 카카오 (화이트)',20],['크렘 드 망트 (그린)',20],['생크림',20]]],
+['hankypanky','행키 팽키','Hanky Panky','U','진','cocktail','스터','오렌지 제스트',[['진',45],['스위트 베르무트',45],['페르넷 브랑카',7.5]]],
+['hemingway','헤밍웨이 스페셜','Hemingway Special','C','럼','cocktail','셰이크','',[['화이트 럼',60],['자몽 주스',40],['마라스키노',15],['라임 주스',15]]],
+['horsesneck','홀스 넥','Horse\'s Neck','C','브랜디·코냑','highball','빌드','레몬 스파이럴',[['코냑',40],['진저 에일',120],['앙고스투라 비터스','1 대시',1]]],
+['ibatiki','IBA 티키','IBA Tiki','N','럼','tiki','머들+셰이크','시트러스 & 파인애플',[['하바나 클럽 프로푼도',30],['하바나 클럽 스모키',30],['아마레토',15],['프랑젤리코',5],['마라스키노','5 방울'],['패션프루트 퓨레',30],['파인애플 주스',90],['라임 주스',30],['생강 슬라이스','1 조각']]],
+['illegal','일리걸','Illegal','N','테킬라·메스칼','cocktail','셰이크','',[['메스칼',30],['자메이카 오버프루프 화이트 럼',15],['팔레르넘',15],['마라스키노','1 바스푼'],['라임 주스',22.5],['슈거 시럽',15],['달걀흰자','몇 방울',1]]],
+['irishcoffee','아이리시 커피','Irish Coffee','C','위스키','irish','빌드+플로트','',[['아이리시 위스키',50],['핫 커피',120],['생크림',50],['설탕','1 tsp']]],
+['johncollins','존 콜린스','John Collins','U','진','highball','빌드','레몬 슬라이스 & 체리',[['진',45],['레몬 주스',30],['슈거 시럽',15],['소다수',60]]],
+['junglebird','정글 버드','Jungle Bird','N','럼','oldf','셰이크','파인애플',[['블랙스트랩 럼',45],['캄파리',22.5],['파인애플 주스',45],['라임 주스',15],['데메라라 시럽',15]]],
+['kir','키르','Kir','C','와인·스파클링',null,'빌드','',[['드라이 화이트 와인',90],['크렘 드 카시스',10]]],
+['lastword','라스트 워드','Last Word','U','진','cocktail','셰이크','',[['진',22.5],['그린 샤르트뢰즈',22.5],['마라스키노',22.5],['라임 주스',22.5]]],
+['lemondrop','레몬 드롭 마티니','Lemon Drop Martini','C','보드카','cocktail','셰이크','',[['보드카',30],['트리플 섹',20],['레몬 주스',15]]],
+['liit','롱 아일랜드 아이스 티','Long Island Iced Tea','C','보드카','highball','빌드','?레몬 슬라이스',[['보드카',15],['테킬라',15],['화이트 럼',15],['진',15],['쿠앵트로',15],['레몬 주스',25],['슈거 시럽',30],['콜라','채우기 (Top)']]],
+['maitai','마이 타이','Mai-Tai','C','럼','oldf','셰이크','파인애플 & 민트 & 라임 제스트',[['앰버 자메이카 럼',30],['마르티니크 럼',30],['오렌지 큐라소',15],['오르자 시럽',15],['라임 주스',30],['슈거 시럽',7.5]]],
+['manhattan','맨해튼','Manhattan','U','위스키','cocktail','스터','체리',[['라이 위스키',50],['스위트 베르무트',20],['앙고스투라 비터스','1 대시']]],
+['margarita','마르가리타','Margarita','C','테킬라·메스칼','cocktail','셰이크','?소금 리밍',[['테킬라',50],['트리플 섹',20],['라임 주스',15]]],
+['martinez','마르티네즈','Martinez','U','진','cocktail','스터','레몬 제스트',[['진',45],['스위트 베르무트',45],['마라스키노','1 바스푼'],['오렌지 비터스','2 대시']]],
+['marypickford','메리 픽포드','Mary Pickford','U','럼','cocktail','셰이크','',[['화이트 럼',45],['파인애플 주스',45],['마라스키노',7.5],['그레나딘 시럽',5]]],
+['mimosa','미모사','Mimosa','C','와인·스파클링','flute','빌드','?오렌지 제스트',[['오렌지 주스',75],['프로세코',75]]],
+['mintjulep','민트 줄렙','Mint Julep','C','위스키','julep','머들+빌드','민트',[['버번 위스키',60],['민트 줄기','4 줄기'],['설탕','1 tsp'],['물','2 tsp']]],
+['missionarys','미셔너리스 다운폴','Missionary\'s Downfall','N','럼','goblet','블렌드','민트 & 파인애플',[['화이트 럼',30],['피치 브랜디',15],['라임 주스',15],['꿀 시럽',30],['민트 잎','10 장'],['파인애플 조각','3~4 조각']]],
+['mojito','모히토','Mojito','C','럼',null,'머들+빌드','민트 & 라임 슬라이스',[['화이트 럼',45],['라임 주스',20],['민트 줄기','6 줄기'],['설탕','2 tsp'],['소다수','채우기 (Top)']]],
+['monkeygland','멍키 글랜드','Monkey Gland','U','진','cocktail','셰이크','',[['진',45],['오렌지 주스',45],['압생트','1 tbsp'],['그레나딘 시럽','1 tbsp']]],
+['moscowmule','모스코 뮬','Moscow Mule','C','보드카','mule','빌드','라임 슬라이스',[['보드카',45],['진저 비어',120],['라임 주스',10]]],
+['nakedfamous','네이키드 앤 페이머스','Naked and Famous','N','테킬라·메스칼','cocktail','셰이크','',[['메스칼',22.5],['옐로 샤르트뢰즈',22.5],['아페롤',22.5],['라임 주스',22.5]]],
+['negroni','네그로니','Negroni','U','진','oldf','빌드','오렌지 슬라이스',[['진',30],['캄파리',30],['스위트 베르무트',30]]],
+['newyorksour','뉴욕 사워','New York Sour','N','위스키','oldf','셰이크+플로트','레몬 제스트|오렌지 제스트 & 체리',[[['라이 위스키','버번 위스키'],60],['슈거 시럽',22.5],['레몬 주스',30],['달걀흰자','몇 방울'],['레드 와인',15]]],
+['oldcuban','올드 쿠반','Old Cuban','N','럼','cocktail','셰이크+빌드','민트',[['민트 잎','6~8 장'],['숙성 럼',45],['라임 주스',22.5],['슈거 시럽',30],['앙고스투라 비터스','2 대시'],[['샴페인','프로세코'],60]]],
+['oldfashioned','올드 패션드','Old Fashioned','U','위스키','oldf','머들+빌드','오렌지 슬라이스|오렌지 제스트 & 체리',[[['버번 위스키','라이 위스키'],45],['각설탕','1 개'],['앙고스투라 비터스','몇 대시'],['물','몇 대시']]],
+['paloma','팔로마','Paloma','N','테킬라·메스칼','highball','빌드','라임 슬라이스',[['테킬라',50],['라임 주스',5],['소금','한 꼬집'],['핑크 자몽 소다',100]]],
+['paperplane','페이퍼 플레인','Paper Plane','N','위스키','cocktail','셰이크','',[['버번 위스키',30],['아마로 노니노',30],['아페롤',30],['레몬 주스',30]]],
+['paradise','파라다이스','Paradise','U','진','cocktail','셰이크','',[['진',30],['애프리콧 브랜디',20],['오렌지 주스',15]]],
+['penicillin','페니실린','Penicillin','N','위스키','oldf','머들+셰이크+플로트','생강 캔디',[['스카치 위스키',60],['아일라 싱글 몰트 (라가불린 16년)',7.5],['레몬 주스',22.5],['꿀 시럽',22.5],['생강 슬라이스','2~3 조각']]],
+['pinacolada','피냐 콜라다','Piña Colada','C','럼',null,'블렌드','파인애플 & 체리',[['화이트 럼',50],['코코넛 크림',30],['파인애플 주스',50]]],
+['piscopunch','피스코 펀치','Pisco Punch','N','기타 증류주','goblet','머들+셰이크+플로트','',[['피스코',60],['파인애플 주스',22.5],['슈거 시럽',15],['레몬 주스',15],['드라이 화이트 와인',30],['정향','3 개']]],
+['piscosour','피스코 사워','Pisco Sour','C','기타 증류주','goblet','셰이크','비터스 몇 방울',[['피스코',60],['레몬 주스',30],['슈거 시럽',20],['달걀흰자','1 개']]],
+['planterspunch','플랜터스 펀치','Planter\'s Punch','U','럼','oldf','빌드','오렌지 제스트',[['자메이카 럼',45],['라임 주스',15],['사탕수수 주스',30]]],
+['pornstar','포른스타 마티니','Porn Star Martini','N','보드카','cocktail','셰이크','패션프루트',[['바닐라 보드카',50],['패션프루트 리큐어',20],['패션프루트 퓨레',50],['바닐라 설탕','2 바스푼'],['샴페인',50]]],
+['portoflip','포르토 플립','Porto Flip','U','와인·스파클링','cocktail','셰이크','넛맥',[['브랜디',15],['토니 포트',45],['달걀노른자',10]]],
+['rabodegalo','하보 지 갈루','Rabo de Galo','C','기타 증류주','oldf','빌드','오렌지 제스트',[['카샤사',60],['스위트 베르무트',20],['시나',15],['앙고스투라 비터스','2 방울',1]]],
+['ramosfizz','라모스 피즈','Ramos Fizz','U','진','highball','셰이크+빌드','',[['진',45],['라임 주스',15],['레몬 주스',15],['슈거 시럽',30],['생크림',60],['달걀흰자',30],['오렌지 플라워 워터','3 대시'],['바닐라 익스트랙','2 방울'],['소다수','채우기 (Top)']]],
+['rememberthemaine','리멤버 더 메인','Remember the Maine','U','위스키','coupe','스터','레몬 제스트',[['라이 위스키',60],['스위트 베르무트',22.5],['체리 브랜디',15],['압생트',7.5]]],
+['russianspringpunch','러시안 스프링 펀치','Russian Spring Punch','N','보드카','highball','셰이크+빌드','블랙베리 & ?레몬 슬라이스',[['보드카',25],['레몬 주스',25],['크렘 드 카시스',15],['슈거 시럽',10],['스파클링 와인','채우기 (Top)']]],
+['rustynail','러스티 네일','Rusty Nail','U','위스키','oldf','빌드','레몬 제스트',[['스카치 위스키',45],['드람부이',25]]],
+['sazerac','사제락','Sazerac','U','브랜디·코냑','oldf','스터','레몬 제스트',[['코냑',50],['압생트',10],['각설탕','1 개'],['페이쇼드 비터스','2 대시']]],
+['seabreeze','시 브리즈','Sea Breeze','C','보드카','highball','빌드','오렌지 제스트 & 체리',[['보드카',40],['크랜베리 주스',120],['자몽 주스',30]]],
+['sexonthebeach','섹스 온 더 비치','Sex on the Beach','C','보드카','highball','빌드','오렌지 슬라이스',[['보드카',40],['피치 슈냅스',20],['오렌지 주스',40],['크랜베리 주스',40]]],
+['sherrycobbler','셰리 코블러','Sherry Cobbler','N','와인·스파클링','julep','셰이크','베리 & 오렌지 슬라이스 & 레몬 슬라이스',[['아몬티야도 셰리',45],['팔로 코르타도 셰리',45],['설탕','1 tsp'],['오렌지 휠','½ 개'],['레몬 휠','½ 개']]],
+['sidecar','사이드카','Sidecar','U','브랜디·코냑','cocktail','셰이크','',[['코냑',50],['트리플 섹',20],['레몬 주스',20]]],
+['singaporesling','싱가포르 슬링','Singapore Sling','C','진','hurricane','셰이크','파인애플 & 체리',[['진',30],['체리 브랜디',15],['쿠앵트로',7.5],['베네딕틴 DOM',7.5],['파인애플 주스',120],['라임 주스',15],['그레나딘 시럽',10],['앙고스투라 비터스','1 대시']]],
+['southside','사우스 사이드','South Side','N','진','cocktail','셰이크','민트',[['진',60],['레몬 주스',30],['슈거 시럽',15],['민트 잎','5~6 장'],['달걀흰자','몇 방울',1]]],
+['spicyfifty','스파이시 피프티','Spicy Fifty','N','보드카','cocktail','셰이크','홍고추',[['바닐라 보드카',50],['엘더플라워 코디얼',15],['라임 주스',15],['꿀 시럽',10],['홍고추 슬라이스','2 조각']]],
+['spritz','스프리츠','Spritz','N','와인·스파클링','wine','빌드','오렌지 슬라이스',[['프로세코',90],['아페롤',60],['소다수','약간 (Splash)']]],
+['stinger','스팅어','Stinger','U','브랜디·코냑','cocktail','스터','?민트',[['코냑',50],['크렘 드 망트 (화이트)',20]]],
+['sufferingbastard','서퍼링 바스타드','Suffering Bastard','N','브랜디·코냑','collins','셰이크+빌드','민트 & ?오렌지 슬라이스',[[['코냑','브랜디'],30],['진',30],['라임 주스',15],['앙고스투라 비터스','2 대시'],['진저 비어','채우기 (Top)']]],
+['tequilasunrise','테킬라 선라이즈','Tequila Sunrise','C','테킬라·메스칼','highball','빌드+플로트','오렌지 슬라이스|오렌지 제스트',[['테킬라',45],['오렌지 주스',90],['그레나딘 시럽',15]]],
+['threedots','스리 도츠 앤 어 대시','Three Dots and a Dash','N','럼','goblet','블렌드','체리 & 파인애플',[['럼 아그리콜 (마르티니크)',45],['블렌디드 숙성 럼',15],['팔레르넘',7.5],['올스파이스 드램',7.5],['라임 주스',15],['오렌지 주스',15],['꿀 시럽',15],['앙고스투라 비터스','2 대시']]],
+['tipperary','티퍼레리','Tipperary','N','위스키','cocktail','스터','오렌지 슬라이스',[['아이리시 위스키',50],['스위트 베르무트',25],['그린 샤르트뢰즈',15],['앙고스투라 비터스','2 대시']]],
+['tommysmargarita','토미스 마르가리타','Tommy\'s Margarita','N','테킬라·메스칼','oldf','셰이크','라임 슬라이스',[['테킬라',60],['라임 주스',30],['아가베 시럽',30]]],
+['trinidadsour','트리니다드 사워','Trinidad Sour','N','리큐어·아페리티보','cocktail','셰이크','',[['앙고스투라 비터스',45],['오르자 시럽',30],['레몬 주스',22.5],['라이 위스키',15]]],
+['tuxedo','턱시도','Tuxedo','U','진','cocktail','스터','체리 & 레몬 제스트',[['올드 톰 진',30],['드라이 베르무트',30],['마라스키노','½ 바스푼'],['압생트','¼ 바스푼'],['오렌지 비터스','3 대시']]],
+['vento','벤토','Ve.N.To','N','기타 증류주','oldf','셰이크','레몬 제스트 & 청포도',[['그라파',45],['레몬 주스',22.5],['꿀 믹스 (캐모마일)',15],['캐모마일 코디얼',15],['달걀흰자','몇 방울',1]]],
+['vesper','베스퍼','Vesper','C','진','cocktail','셰이크','레몬 제스트',[['진',45],['보드카',15],['릴레 블랑',7.5]]],
+['vieuxcarre','뷔 카레','Vieux Carré','U','위스키','cocktail','스터','오렌지 제스트 & 체리',[['라이 위스키',30],['코냑',30],['스위트 베르무트',30],['베네딕틴 DOM','1 바스푼'],['페이쇼드 비터스','2 대시']]],
+['whiskeysour','위스키 사워','Whiskey Sour','U','위스키','cobbler','셰이크','오렌지 슬라이스 & 체리 & ?오렌지 제스트',[['버번 위스키',45],['레몬 주스',25],['슈거 시럽',20],['달걀흰자','몇 방울',1]]],
+['whitelady','화이트 레이디','White Lady','U','진','cocktail','셰이크','',[['진',40],['트리플 섹',30],['레몬 주스',20]]],
+['zombie','좀비','Zombie','C','럼','highball','블렌드','민트',[['다크 자메이카 럼',45],['골드 푸에르토리코 럼',45],['데메라라 럼',30],['라임 주스',20],['팔레르넘',15],['돈스 믹스',15],['그레나딘 시럽','1 tsp'],['앙고스투라 비터스','1 대시'],['페르노','6 방울']]]];
+const RAW_JJG=[
+["manhattan", "맨해튼", "Manhattan", "", "위스키", "cocktail", "스터", "체리", [["버번 위스키", 1.5], ["스위트 베르무트", 0.75], ["앙고스투라 비터", "1 dash"]]],
+["oldfashioned", "올드 패션드", "Old Fashioned", "", "위스키", "oldf", "빌드", "오렌지 슬라이스 & 체리", [["버번 위스키", 1.5], ["설탕(파우더)", "1 tsp"], ["앙고스투라 비터", "1 dash"], ["소다수", 0.5]]],
+["newyork", "뉴욕", "New York", "", "위스키", "cocktail", "셰이크", "레몬 껍질 트위스트", [["버번 위스키", 1.5], ["라임 주스", 0.5], ["설탕(파우더)", "1 tsp"], ["그레나딘 시럽", "½ tsp"]]],
+["whiskeysour", "위스키 사워", "Whiskey Sour", "", "위스키", "sour", "셰이크+빌드", "레몬 슬라이스 & 체리", [["버번 위스키", 1.5], ["레몬 주스", 0.5], ["설탕(파우더)", "1 tsp"], ["소다수", 1]]],
+["boulevardier", "불바디에", "Boulevardier", "", "위스키", "oldf", "스터", "오렌지 껍질 트위스트", [["버번 위스키", 1], ["스위트 베르무트", 1], ["캄파리", 1]]],
+["rustynail", "러스티 네일", "Rusty Nail", "", "위스키", "oldf", "빌드", "", [["스카치 위스키", 1], ["드람부이", 0.5]]],
+["sidecar", "사이드카", "Sidecar", "", "브랜디", "cocktail", "셰이크", "", [["브랜디", 1], ["트리플 섹", 1], ["레몬 주스", 0.25]]],
+["alexander", "브랜디 알렉산더", "Brandy Alexander", "", "브랜디", "cocktail", "셰이크", "넛맥 파우더", [["브랜디", 0.75], ["크렘 드 카카오 (브라운)", 0.75], ["우유", 0.75]]],
+["honeymoon", "허니문", "Honeymoon", "", "브랜디", "cocktail", "셰이크", "", [["애플 브랜디", 0.75], ["베네딕틴 DOM", 0.75], ["트리플 섹", 0.25], ["레몬 주스", 0.5]]],
+["blackrussian", "블랙 러시안", "Black Russian", "", "보드카", "oldf", "빌드", "", [["보드카", 1], ["커피 리큐르 (깔루아)", 0.5]]],
+["moscowmule", "모스코 뮬", "Moscow Mule", "", "보드카", "highball", "빌드", "라임 슬라이스|레몬 슬라이스", [["보드카", 1.5], ["라임 주스", 0.5], ["진저 에일", "Fill"]]],
+["seabreeze", "시 브리즈", "Sea Breeze", "", "보드카", "highball", "빌드", "라임 웨지|레몬 웨지", [["보드카", 1.5], ["크랜베리 주스", 3], ["자몽 주스", 0.5]]],
+["cosmo", "코스모폴리탄", "Cosmopolitan", "", "보드카", "cocktail", "셰이크", "라임 껍질 트위스트|레몬 껍질 트위스트", [["보드카", 1], ["트리플 섹", 0.5], ["라임 주스", 0.5], ["크랜베리 주스", 0.5]]],
+["applemartini", "애플 마티니", "Apple Martini", "", "보드카", "cocktail", "셰이크", "사과 슬라이스", [["보드카", 1], ["애플 퍼커", 1], ["라임 주스", 0.5]]],
+["pinacolada", "피나 콜라다", "Piña Colada", "", "럼", "pilsner", "블렌드", "파인애플 웨지 & 체리", [["라이트 럼", 1.25], ["피나 콜라다 믹스", 2], ["파인애플 주스", 2]]],
+["bluehawaiian", "블루 하와이안", "Blue Hawaiian", "", "럼", "pilsner", "블렌드", "파인애플 웨지 & 체리", [["라이트 럼", 1], ["블루 큐라소", 1], ["코코넛 럼 (말리부)", 1], ["파인애플 주스", 2.5]]],
+["maitai", "마이 타이", "Mai-Tai", "", "럼", "pilsner", "블렌드", "파인애플 웨지 & 체리", [["라이트 럼", 1.25], ["트리플 섹", 0.75], ["라임 주스", 1], ["파인애플 주스", 1], ["오렌지 주스", 1], ["그레나딘 시럽", 0.25]]],
+["cubalibre", "쿠바 리브레", "Cuba Libre", "", "럼", "highball", "빌드", "레몬 웨지", [["라이트 럼", 1.5], ["라임 주스", 0.5], ["콜라", "Fill"]]],
+["daiquiri", "다이키리", "Daiquiri", "", "럼", "cocktail", "셰이크", "", [["라이트 럼", 1.75], ["라임 주스", 0.75], ["설탕(파우더)", "1 tsp"]]],
+["bacardi", "바카디 칵테일", "Bacardi", "", "럼", "cocktail", "셰이크", "", [["바카디 럼 화이트", 1.75], ["라임 주스", 0.75], ["그레나딘 시럽", "1 tsp"]]],
+["sunrise", "데킬라 선라이즈", "Tequila Sunrise", "", "데킬라", "pilsner", "빌드+플로트", "", [["데킬라", 1.5], ["오렌지 주스", "Fill"], ["그레나딘 시럽", 0.5]]],
+["margarita", "마가리타", "Margarita", "", "데킬라", "cocktail", "셰이크", "소금 리밍", [["데킬라", 1.5], ["트리플 섹", 0.5], ["라임 주스", 0.5]]],
+["drymartini", "드라이 마티니", "Dry Martini", "", "진", "cocktail", "스터", "그린 올리브", [["드라이 진", 2], ["드라이 베르무트", 0.3333333333333333]]],
+["negroni", "네그로니", "Negroni", "", "진", "oldf", "빌드", "레몬 껍질 트위스트", [["드라이 진", 0.75], ["스위트 베르무트", 0.75], ["캄파리", 0.75]]],
+["singapore", "싱가포르 슬링", "Singapore Sling", "", "진", "pilsner", "셰이크+빌드", "오렌지 슬라이스 & 체리", [["드라이 진", 1.5], ["레몬 주스", 0.5], ["설탕(파우더)", "1 tsp"], ["소다수", "Fill"], ["체리 브랜디", 0.5]]],
+["ginfizz", "진 피즈", "Gin Fizz", "", "진", "highball", "셰이크+빌드", "레몬 슬라이스", [["드라이 진", 1.5], ["레몬 주스", 0.5], ["설탕(파우더)", "1 tsp"], ["소다수", "Fill"]]],
+["longisland", "롱 아일랜드 아이스 티", "Long Island Iced Tea", "", "진", "collins", "빌드", "레몬 웨지|라임 웨지", [["드라이 진", 0.5], ["보드카", 0.5], ["라이트 럼", 0.5], ["데킬라", 0.5], ["트리플 섹", 0.5], ["스윗 & 사워 믹스", 1.5], ["콜라", "Fill"]]],
+["apricot", "애프리콧", "Apricot", "", "리큐르", "cocktail", "셰이크", "", [["애프리콧 브랜디", 1.5], ["드라이 진", "1 tsp"], ["레몬 주스", 0.5], ["오렌지 주스", 0.5]]],
+["grasshopper", "그래스호퍼", "Grasshopper", "", "리큐르", "saucer", "셰이크", "", [["크렘 드 망트 (그린)", 1], ["크렘 드 카카오 (화이트)", 1], ["우유", 1]]],
+["junebug", "준 벅", "June Bug", "", "리큐르", "collins", "셰이크", "파인애플 웨지 & 체리", [["멜론 리큐르 (미도리)", 1], ["코코넛 럼 (말리부)", 0.5], ["바나나 리큐르", 0.5], ["파인애플 주스", 2], ["스윗 & 사워 믹스", 2]]],
+["poussecafe", "푸스 카페", "Pousse Café", "", "리큐르", "liqueur", "플로트", "", [["그레나딘 시럽", "1/3 part"], ["크렘 드 망트 (그린)", "1/3 part"], ["브랜디", "1/3 part"]]],
+["b52", "B-52", "B-52", "", "리큐르", "sherry", "플로트", "", [["커피 리큐르 (깔루아)", "1/3 part"], ["베일리스 아이리시 크림", "1/3 part"], ["그랑 마니에르", "1/3 part"]]],
+["kir", "키르", "Kir", "", "와인", "wwine", "빌드", "레몬 껍질 트위스트", [["화이트 와인", 3], ["크렘 드 카시스", 0.5]]],
+["lemonsquash", "프레시 레몬 스쿼시", "Fresh Lemon Squash", "", "무알코올", "highball", "빌드", "레몬 슬라이스", [["생레몬 착즙", "½ ea"], ["설탕(파우더)", "2 tsp"], ["소다수", "Fill"]]],
+["fruitpunch", "버진 프루트 펀치", "Virgin Fruit Punch", "", "무알코올", "pilsner", "블렌드", "파인애플 웨지 & 체리", [["오렌지 주스", 1], ["파인애플 주스", 1], ["크랜베리 주스", 1], ["자몽 주스", 1], ["레몬 주스", 0.5], ["그레나딘 시럽", 0.5]]],
+["healing", "힐링", "Healing", "", "전통주", "cocktail", "셰이크", "레몬 껍질 트위스트", [["감홍로 (40도)", 1.5], ["베네딕틴 DOM", 0.3333333333333333], ["크렘 드 카시스", 0.3333333333333333], ["스윗 & 사워 믹스", 1]]],
+["jindo", "진도", "Jindo", "", "전통주", "cocktail", "셰이크", "", [["진도 홍주 (40도)", 1], ["크렘 드 망트 (화이트)", 0.5], ["청포도 주스", 0.75], ["라즈베리 시럽", 0.5]]],
+["puppylove", "풋사랑", "Puppy Love", "", "전통주", "cocktail", "셰이크", "사과 슬라이스", [["안동 소주 (35도)", 1], ["트리플 섹", 0.3333333333333333], ["애플 퍼커", 1], ["라임 주스", 0.3333333333333333]]],
+["geumsan", "금산", "Geumsan", "", "전통주", "cocktail", "셰이크", "", [["금산 인삼주 (43도)", 1.5], ["커피 리큐르 (깔루아)", 0.5], ["애플 퍼커", 0.5], ["라임 주스", "1 tsp"]]],
+["gochang", "고창", "Gochang", "", "전통주", "flute", "스터", "", [["선운산 복분자주", 2], ["트리플 섹", 0.5], ["스프라이트", 2]]]];
+const SET=(()=>{try{return localStorage.getItem('ckset')}catch(e){return null}})()==='jjg'?'jjg':'iba';
+const RAW=SET==='jjg'?RAW_JJG:RAW_IBA;
+
+const CATN={U:'The Unforgettables',C:'Contemporary Classics',N:'New Era'};
+const CATK={U:'언포게터블',C:'컨템퍼러리 클래식',N:'뉴 에라'};
+const parseG=s=>s?s.split(' & ').map(p=>({opt:p[0]==='?',alts:p.replace(/^\?/,'').split('|')})):[];
+const D=RAW.map(a=>{const gp=parseG(a[7]),ms=a[6].split('+');return{id:a[0],ko:a[1],en:a[2],cat:a[3],base:a[4],glass:a[5],ms,method:ms.join(' + '),gp,
+  garnish:gp.length?gp.map(g=>g.alts.join(' 또는 ')+(g.opt?' (선택)':'')).join(' & '):'없음',
+  ing:a[8].map(i=>({alts:[].concat(i[0]),a:i[1],opt:!!i[2]}))}});
+const ingName=e=>e.alts.join(' 또는 ')+(e.opt?' (선택)':'');
+const BASES=SET==='jjg'?['위스키','브랜디','보드카','럼','데킬라','진','리큐르','와인','전통주','무알코올']:['진','보드카','럼','테킬라·메스칼','위스키','브랜디·코냑','기타 증류주','리큐어·아페리티보','와인·스파클링'];
+const METHODS=SET==='jjg'?['빌드','스터','셰이크','블렌드','플로트']:['빌드','스터','셰이크','블렌드','플로트','머들','스위즐'];
+const ST='M60 B L60 140';
+const G={
+cocktail:{s:'칵테일',n:'칵테일 글라스',cap:130,bowl:'M20 22 L100 22 L60 80 Z',t:28,b:80,lx:20,rx:100,ry:22,stem:1},
+coupe:{s:'쿠프',n:'쿠프 글라스',cap:140,bowl:'M16 52 Q20 86 60 88 Q100 86 104 52 Z',t:58,b:88,lx:16,rx:104,ry:52,stem:1},
+oldf:{s:'록 (OF)',n:'올드 패션드 (록) 글라스',cap:220,bowl:'M28 66 L92 66 L89 144 L31 144 Z',t:72,b:137,lx:28,rx:92,ry:66},
+highball:{s:'하이볼',n:'하이볼 글라스',cap:330,bowl:'M36 26 L84 26 L82 144 L38 144 Z',t:32,b:137,lx:36,rx:84,ry:26},
+collins:{s:'콜린스',n:'콜린스 글라스',cap:360,bowl:'M40 12 L80 12 L79 144 L41 144 Z',t:18,b:137,lx:40,rx:80,ry:12},
+flute:{s:'플루트',n:'플루트 글라스',cap:190,bowl:'M46 12 L74 12 L71 90 Q60 100 49 90 Z',t:18,b:98,lx:46,rx:74,ry:12,stem:1},
+wine:{s:'와인',n:'와인 글라스',cap:380,bowl:'M34 18 Q30 82 60 86 Q90 82 86 18 Z',t:28,b:86,lx:34,rx:86,ry:18,stem:1},
+goblet:{s:'고블릿',n:'고블릿 (코파)',cap:380,bowl:'M22 22 Q22 86 60 88 Q98 86 98 22 Z',t:28,b:88,lx:22,rx:98,ry:22,stem:1},
+hurricane:{s:'허리케인',n:'허리케인 글라스',cap:450,bowl:'M40 8 Q30 40 42 62 Q50 76 44 98 Q46 112 60 112 Q74 112 76 98 Q70 76 78 62 Q90 40 80 8 Z',t:14,b:112,lx:40,rx:80,ry:8,stem:1},
+cobbler:{s:'코블러',n:'코블러 글라스',cap:200,bowl:'M28 40 Q28 92 60 94 Q92 92 92 40 Z',t:46,b:94,lx:28,rx:92,ry:40,stem:1},
+tiki:{s:'티키 머그',n:'티키 머그',cap:450,bowl:'M34 20 Q28 80 36 144 L84 144 Q92 80 86 20 Z',t:26,b:137,lx:34,rx:86,ry:20,face:1},
+mule:{s:'뮬 컵',n:'뮬 컵 (구리 머그)',cap:400,bowl:'M30 40 L90 40 L88 144 L32 144 Z',t:46,b:137,lx:30,rx:90,ry:40,handle:'M90 60 Q112 62 110 90 Q108 116 89 118',metal:'#c8743f'},
+julep:{s:'줄렙 컵',n:'줄렙 컵',cap:380,bowl:'M30 30 L90 30 L84 144 L36 144 Z',t:36,b:137,lx:30,rx:90,ry:30,metal:'#b9c2cc'},
+pilsner:{s:'필스너',n:'풋티드 필스너 글라스',cap:255,bowl:'M30 10 L90 10 Q84 64 70 96 L50 96 Q36 64 30 10 Z',t:16,b:96,lx:30,rx:90,ry:10,stem:1},
+sour:{s:'사워',n:'사워 글라스',cap:120,bowl:'M32 46 Q32 92 60 94 Q88 92 88 46 Z',t:52,b:94,lx:32,rx:88,ry:46,stem:1},
+saucer:{s:'소서형 샴페인',n:'샴페인 글라스 (소서형)',cap:110,bowl:'M14 60 Q20 88 60 90 Q100 88 106 60 Z',t:64,b:90,lx:14,rx:106,ry:60,stem:1},
+liqueur:{s:'리큐르',n:'스템드 리큐르 글라스',cap:33,bowl:'M48 70 L72 70 L69 112 L51 112 Z',t:73,b:112,lx:48,rx:72,ry:70,stem:1},
+sherry:{s:'셰리',n:'셰리 와인 글라스 (2 oz)',cap:33,bowl:'M44 52 L76 52 L72 104 Q60 112 48 104 Z',t:56,b:110,lx:44,rx:76,ry:52,stem:1},
+wwine:{s:'화이트 와인',n:'화이트 와인 글라스',cap:140,bowl:'M34 18 Q30 82 60 86 Q90 82 86 18 Z',t:28,b:86,lx:34,rx:86,ry:18,stem:1},
+irish:{s:'아이리시',n:'아이리시 커피 글라스',cap:260,bowl:'M34 30 L86 30 L82 104 Q60 112 38 104 Z',t:36,b:106,lx:34,rx:86,ry:30,stem:1,handle:'M86 44 Q104 46 102 70 Q100 90 84 92'}};
+const GK=[...new Set(D.map(c=>c.glass).filter(Boolean))].sort((a,b)=>Object.keys(G).indexOf(a)-Object.keys(G).indexOf(b));
+if(SET==='jjg'){G.flute.n='샴페인 글라스 (플루트형)';G.flute.s='플루트형 샴페인';G.oldf.n='올드 패션드 글라스';G.oldf.s='올드 패션드'}
+const NOG={n:'IBA 지정 없음',cap:330,bowl:'M36 26 L84 26 L82 144 L38 144 Z',t:32,b:137,lx:36,rx:84,ry:26,dash:1};
+const gl=c=>G[c.glass]||NOG;
+const COL=[['다크','#4a2412'],['블랙스트랩','#3a1a0c'],['고슬링스','#4a2412'],['데메라라 럼','#5a2c12'],['골드','#b8742c'],['앰버','#a8662a'],['숙성 럼','#a8662a'],['하바나','#9a5a2a'],['버번','#b8692a'],['라이 위스키','#a85a24'],['스카치','#c27c2c'],['아이리시 위스키','#c98b3a'],['아일라','#8a5a2b'],['코냑','#9a4a1f'],['체리 브랜디','#9c1c33'],['피치','#f2a65a'],['애프리콧','#e58a3a'],['칼바도스','#b5652e'],['브랜디','#a4532a'],['스위트 베르무트','#7a1f24'],['드라이 베르무트','#e3dcb8'],['캄파리','#d3212d'],['아페롤','#f2662b'],['시나','#4a2a1a'],['아마로','#8a4a1e'],['페르넷','#2e2418'],['앙고스투라','#5c1a10'],['페이쇼드','#b01c2e'],['비터스','#7a2a14'],['큐라소','#f0a640'],['그랑','#d77f2a'],['트리플','#ece6cf'],['쿠앵트로','#ece6cf'],['카카오 (브라운)','#5a3625'],['카카오 (화이트)','#ece5d6'],['망트 (그린)','#2aa957'],['망트 (화이트)','#e8eee4'],['그린 샤르트뢰즈','#7fb03a'],['옐로 샤르트뢰즈','#e4cf4a'],['마라스키노','#eee9d6'],['비올렛','#7b5ea7'],['뮈르','#4a1030'],['카시스','#5a1034'],['라즈베리','#c01a5a'],['패션프루트','#f2b81f'],['커피','#3b2014'],['에스프레소','#2b160c'],['아마레토','#b8682a'],['프랑젤리코','#c08a4a'],['드람부이','#c8892e'],['베네딕틴','#d39a2b'],['압생트','#9cc58a'],['페르노','#c9d98a'],['팔레르넘','#efe6c8'],['올스파이스','#7a3a1a'],['엘더플라워','#f3efc8'],['캐모마일','#f1e3a0'],['릴레','#f0dc8a'],['프로세코','#f0e6a8'],['샴페인','#f0e6a8'],['스파클링','#f0e6a8'],['화이트 와인','#efe39c'],['레드 와인','#6e1023'],['포트','#7a2a1f'],['셰리','#d8a34a'],['자몽','#f4a088'],['라임','#bfdc6e'],['레몬','#f2df6b'],['오렌지','#f59e1b'],['파인애플','#f5d443'],['크랜베리','#b3123c'],['토마토','#c8321f'],['사탕수수','#e8e2b0'],['백도','#f6c9a8'],['그레나딘','#c8102e'],['꿀','#e8b54a'],['데메라라 시럽','#c58a3a'],['아가베','#e3c36a'],['오르자','#efe4cf'],['돈스','#efd8a0'],['슈거','#f6f4ee'],['설탕','#f6f4ee'],['크림','#f8f5ec'],['노른자','#f5c542'],['흰자','#f4f2ea'],['콜라','#3a1a0e'],['진저','#e3c879'],['핫 커피','#3b2014'],['소다','#dcecf2'],['민트','#3f9a4a'],['바질','#3f8a3a'],['우스터','#5a2a14']];
+const col=n=>(COL.find(c=>n.includes(c[0]))||[0,'#d9e6ec'])[1];
+const pnum=s=>{const t=s.split(' ')[0];return t==='½'?.5:t==='¼'?.25:t==='몇'?3:parseFloat(t)||1};
+const ucls=a=>typeof a==='number'?'ml':a.split(' ').slice(1).join(' ');
+const UV={'대시':.8,'바스푼':5,'tsp':5,'tbsp':15,'방울':.3,'개':8,'장':2,'줄기':3,'조각':6,'샷':30,'(Top)':80,'(Splash)':20,'꼬집':.5,'맞게':1};
+Object.assign(UV,{'dash':.8,'part':10,'ea':15,'':80});
+const vol=a=>typeof a==='number'?a*(SET==='jjg'?30:1):pnum(a)*(UV[ucls(a)]??1);
+function oz(n){const w=Math.floor(n+1e-9),f=n-w;const fs=Math.abs(f-1/3)<.01?'⅓':Math.abs(f-.25)<.01?'¼':Math.abs(f-.5)<.01?'½':Math.abs(f-.75)<.01?'¾':'';return(w||'')+fs+' oz'}
+const fmt=a=>typeof a==='number'?(SET==='jjg'?oz(a):a+' ml'):a==='Fill'?'가득 채움 (Fill)':a;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let S={known:[],weak:[],open:[],fk:'all',fv:''};
+try{const s=JSON.parse(localStorage.getItem(SET==='jjg'?'ck40':'ckiba')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(SET==='jjg'?'ck40':'ckiba',JSON.stringify(S))}catch(e){}};
+if(!Array.isArray(S.open))S.open=[];if(!Array.isArray(S.known))S.known=[];if(!Array.isArray(S.weak))S.weak=[];
+/* records are kept per round (회차): each round holds the latest result per cocktail, with times so devices can be merged */
+const now=()=>Date.now();
+if(!S.sessions||typeof S.sessions!=='object')S.sessions={};
+function newSess(){const id='s'+now().toString(36)+Math.random().toString(36).slice(2,6);S.sessions[id]={id,st:now(),en:null,r:{},u:now()};S.cur=id}
+if(!S.migrated){const old={};(S.marks&&typeof S.marks==='object'?Object.entries(S.marks):[]).forEach(([k,v])=>{if(v&&v.s)old[k]={s:v.s,t:v.t||0}});
+  S.known.forEach(i=>{if(!old[i])old[i]={s:'k',t:0}});S.weak.forEach(i=>{if(!old[i])old[i]={s:'w',t:0}});
+  if(Object.keys(old).length){const ts=Object.values(old).map(x=>x.t).filter(Boolean),t=now();S.sessions.s0={id:'s0',st:ts.length?Math.min(...ts):t-1000,en:t,r:old,u:t}}
+  S.migrated=1;delete S.marks;S.known=[];S.weak=[]}
+if(!S.cur||!S.sessions[S.cur]||S.sessions[S.cur].en)newSess();
+const cs=()=>S.sessions[S.cur],nres=x=>Object.keys(x.r||{}).length;
+const roundNo=id=>Object.values(S.sessions).filter(x=>nres(x)||x.id===S.cur).sort((a,b)=>a.st-b.st).findIndex(x=>x.id===id)+1;
+
+let U=0;
+function garn(c,g,top){
+  const s=c.garnish,o=[];const x=g.rx,y=g.ry;
+  const cit=s.includes('오렌지')?'#f59e1b':s.includes('라임')?'#9ccc3a':'#f2d43a';
+  if(s.includes('리밍'))for(let i=g.lx+3;i<g.rx-1;i+=5)o.push(`<circle cx="${i}" cy="${g.ry+1}" r="1.8" fill="#fff" stroke="#bbb" stroke-width=".5"/>`);
+  if(s.includes('넛맥')||s.includes('비터스'))[44,52,60,68,76,56,64].forEach((i,k)=>o.push(`<circle cx="${i}" cy="${top+1+(k%2)}" r="1.2" fill="${s.includes('넛맥')?'#7a4a24':'#8a1a12'}"/>`));
+  if(s.includes('커피 원두'))[52,60,68].forEach(i=>o.push(`<ellipse cx="${i}" cy="${top+1}" rx="3" ry="2" fill="#3b2014"/>`));
+  if(s.includes('올리브'))o.push(`<line x1="78" y1="12" x2="60" y2="${g.b-12}" stroke="#8a6a3a" stroke-width="1.5"/><ellipse cx="62" cy="${g.b-16}" rx="6" ry="7.5" fill="#6f8f2a"/><circle cx="62" cy="${g.b-19}" r="2" fill="#c8102e"/>`);
+  if(s.includes('셀러리'))o.push(`<path d="M${x-14} ${y+30} L${x+4} ${y-22}" stroke="#7fb03a" stroke-width="6" stroke-linecap="round"/><path d="M${x+4} ${y-22} l-6 -8 M${x+4} ${y-22} l6 -8" stroke="#4f8f14" stroke-width="3" stroke-linecap="round"/>`);
+  if(s.includes('파인애플'))o.push(`<path d="M${x-4} ${y+6} L${x+16} ${y-2} L${x+6} ${y+18} Z" fill="#f5d443" stroke="#c9a21f"/><path d="M${x+12} ${y} l6 -10 M${x+14} ${y+2} l10 -6" stroke="#4f8f14" stroke-width="2.5" stroke-linecap="round"/>`);
+  if(s.includes('사과'))o.push(`<path d="M${x-12} ${y} a12 12 0 0 0 24 0 Z" fill="#f6f1d6" stroke="#7bbf2a" stroke-width="3"/>`);
+  if(s.includes('제스트')||s.includes('트위스트')||s.includes('스파이럴')||s.includes('시트러스'))o.push(`<path d="M${x-8} ${y-2} c5 -7 10 3 15 -3 s8 -7 12 0" stroke="${cit}" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  else if((s.includes('슬라이스')&&!/^사과 슬라이스$/.test(s))||s.includes('웨지')){let sp='';for(let k=0;k<6;k++){const a=k*Math.PI/3;sp+=`M${x} ${y} l${(9*Math.cos(a)).toFixed(1)} ${(9*Math.sin(a)).toFixed(1)} `}o.push(`<circle cx="${x}" cy="${y}" r="12" fill="${cit}"/><circle cx="${x}" cy="${y}" r="9.5" fill="#fff" opacity=".45"/><path d="${sp}" stroke="#fff" stroke-width="1.2" opacity=".8"/>`)}
+  if(s.includes('민트'))o.push(`<path d="M${x-18} ${y-2} q-6 -14 4 -18 q4 10 -4 18 Z M${x-16} ${y-2} q8 -12 16 -8 q-6 10 -16 8 Z" fill="#3f9a4a"/>`);
+  if(s.includes('베리'))[[-20,-6],[-13,-9],[-16,-1]].forEach(([dx,dy])=>o.push(`<circle cx="${x+dx}" cy="${y+dy}" r="4" fill="${s.includes('라즈')?'#c01a5a':'#3a1030'}"/>`));
+  if(s.includes('패션프루트'))o.push(`<path d="M${x-12} ${y} a12 12 0 0 0 24 0 Z" fill="#f2b81f" stroke="#5a2a5a" stroke-width="3"/>`);
+  if(s.includes('홍고추'))o.push(`<path d="M${x-10} ${y-4} q10 4 22 -8" stroke="#d3212d" stroke-width="5" fill="none" stroke-linecap="round"/>`);
+  if(s.includes('청포도'))[[-6,-6],[0,-2],[-10,0]].forEach(([dx,dy])=>o.push(`<circle cx="${x+dx}" cy="${y+dy}" r="4" fill="#cfe08a"/>`));
+  if(s.includes('생강'))o.push(`<rect x="${x-8}" y="${y-8}" width="14" height="10" rx="3" fill="#e8c27a"/>`);
+  if(s.includes('체리')){const cx=s.includes('&')?x-16:x,cy=y-4;o.push(`<path d="M${cx} ${cy} q3 -12 12 -16" stroke="#3f6b1c" fill="none" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="6" fill="#c8102e"/><circle cx="${cx-2}" cy="${cy-2}" r="1.6" fill="#fff" opacity=".7"/>`)}
+  return o.join('');
+}
+function glassSVG(c,showG){
+  const g=gl(c),id='cp'+(++U);
+  let L=c.ing.filter(e=>!e.opt).map(e=>[vol(e.a),col(e.alts[0])]);
+  if(c.id==='tequilasunrise'||c.id==='sunrise')L=[L[2],L[0],L[1]];
+  const tot=L.reduce((a,b)=>a+b[0],0)||1,H=(g.b-g.t)*Math.min(.95,tot/g.cap);
+  let y=g.b;const r=L.map(([v,cl])=>{const h=H*v/tot;y-=h;return`<rect x="0" y="${y.toFixed(1)}" width="120" height="${(h+.5).toFixed(1)}" fill="${cl}"/>`}).join('');
+  const stem=g.stem?`<line x1="60" y1="${g.b}" x2="60" y2="140" stroke="var(--ink)" stroke-width="2"/><ellipse cx="60" cy="142" rx="20" ry="3.5" fill="var(--glass)" stroke="var(--ink)" stroke-width="1.6"/>`:'';
+  const base=g.stem?'':`<rect x="0" y="${g.b}" width="120" height="10" fill="var(--ink)" opacity=".1"/>`;
+  const handle=g.handle?`<path d="${g.handle}" fill="none" stroke="${g.metal||'var(--ink)'}" stroke-width="6" stroke-linecap="round"/>`:'';
+  const face=g.face?`<path d="M44 70 h12 M64 70 h12 M48 100 q12 10 24 0" stroke="#7a4a24" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`:'';
+  const edge=g.metal||'var(--ink)';
+  return`<svg viewBox="0 0 120 150" role="img" aria-label="${esc(c.ko)} ${showG?esc(g.n):''}"><defs><clipPath id="${id}"><path d="${g.bowl}"/></clipPath></defs>${stem}${handle}<path d="${g.bowl}" fill="var(--glass)"/><g clip-path="url(#${id})">${r}<line x1="0" y1="${y.toFixed(1)}" x2="120" y2="${y.toFixed(1)}" stroke="#fff" stroke-width="1.2" opacity=".6"/>${base}<rect x="${g.lx+4}" y="0" width="5" height="150" fill="#fff" opacity=".35"/></g>${face}<path d="${g.bowl}" fill="none" stroke="${edge}" stroke-width="${g.metal?3:1.8}" stroke-linejoin="round"${g.dash?' stroke-dasharray="5 4"':''}/>${showG?garn(c,g,y):''}</svg>`;
+}
+const ingList=c=>`<ul class="ing">${c.ing.map(e=>`<li><i style="background:${col(e.alts[0])}"></i><span>${esc(ingName(e))}</span><b>${esc(fmt(e.a))}</b></li>`).join('')}</ul>`;
+const isK=c=>cs().r[c.id]?.s==='k',isW=c=>cs().r[c.id]?.s==='w';
+function mark(c,ok){const t=now();cs().r[c.id]={s:ok?'k':'w',t};cs().u=t;save();prog();pushS(S.cur)}
+const two=n=>String(n).padStart(2,'0');
+const fdt=t=>{const d=new Date(t);return`${d.getMonth()+1}월 ${d.getDate()}일 ${two(d.getHours())}:${two(d.getMinutes())}`};
+const ftm=t=>{const d=new Date(t);return`${two(d.getHours())}:${two(d.getMinutes())}`};
+let armNew=0;
+function endSess(){const c=cs();if(nres(c)){c.en=now();c.u=c.en;pushS(c.id);newSess()}else c.st=now();armNew=0;save();prog();rerender()}
+function rerender(){if(view==='list')renderList();if(view==='log')renderLog();if(M)renderMake()}
+function prog(){const v=Object.values(cs().r),n=v.filter(x=>x.s==='k').length,w=v.filter(x=>x.s==='w').length;
+  document.getElementById('pgTxt').innerHTML=`${roundNo(S.cur)}회차 · <b>${n}</b> / ${D.length} 외움`;document.getElementById('pgBar').style.width=n/D.length*100+'%';
+  document.getElementById('sessInfo').textContent=`풀이 ${n+w} · 헷갈림 ${w} · ${fdt(cs().st)} 시작`;
+  const b=document.getElementById('newSess');b.textContent=armNew?'한 번 더 누르면 새 회차':'새 회차 시작';b.classList.toggle('arm',!!armNew)}
+
+/* list */
+const listEl=document.getElementById('list'),qIn=document.getElementById('q'),grp=document.getElementById('grp');
+function renderList(){
+  const s=qIn.value.trim().toLowerCase(),k=grp.value;
+  const hit=D.filter(c=>!s||[c.ko,c.en,c.garnish,c.method,gl(c).n,c.base,CATN[c.cat],CATK[c.cat],...c.ing.flatMap(e=>e.alts)].join(' ').toLowerCase().includes(s));
+  const keys=k==='cat'?['U','C','N']:k==='base'?BASES:k==='method'?METHODS:[...GK,'none'];
+  const lab=key=>k==='cat'?CATN[key]+' · '+CATK[key]:k==='glass'?(G[key]||NOG).n:key;
+  const html=keys.map(key=>{const it=hit.filter(c=>k==='method'?c.ms.includes(key):k==='glass'?(c.glass||'none')===key:c[k]===key);if(!it.length)return'';
+    return`<div class="grp"><h3>${esc(lab(key))}<span>${it.length}종</span></h3><div class="items">${it.map(c=>`<article class="it">${glassSVG(c,1)}<div><h4>${esc(c.ko)}${isK(c)?'<span class="chip ok">외움</span>':isW(c)?'<span class="chip">헷갈림</span>':''}</h4><div class="m">${esc(c.en)}${c.cat?' · '+esc(CATK[c.cat]):''} · ${esc(c.method)} · ${esc(gl(c).n)} · 가니쉬 ${esc(c.garnish)}</div>${ingList(c)}<button class="go" data-id="${c.id}">실습해 보기</button></div></article>`).join('')}</div></div>`}).join('');
+  listEl.innerHTML=html||'<div class="empty">찾는 칵테일이 없어요.</div>';
+}
+qIn.oninput=renderList;grp.onchange=renderList;
+listEl.addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;if(!mkOrd.includes(b.dataset.id)){S.fk='all';S.fv='';save();mkOrd=order()}mkI=mkOrd.indexOf(b.dataset.id);seen=new Set();M=null;location.hash='make';if(view==='make')setup()});
+
+/* make: build the drink and get graded */
+const mkEl=document.getElementById('make');
+function fy(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const ALLA=D.flatMap(c=>c.ing.map(e=>e.a));
+const CLORD=['ml','dash','part','ea','','대시','방울','바스푼','tsp','tbsp','개','장','줄기','조각','샷','꼬집','(Splash)','(Top)','맞게'];
+const AMTALL=[...new Set(ALLA.map(String))].map(v=>isNaN(+v)?v:+v).sort((a,b)=>{const ca=CLORD.indexOf(ucls(a)),cb=CLORD.indexOf(ucls(b));return ca-cb||(typeof a==='number'?a-b:(a.startsWith('몇')?99:pnum(a))-(b.startsWith('몇')?99:pnum(b)))});
+const CATS=SET==='jjg'?[['위스키 · 브랜디',['버번 위스키','스카치 위스키','브랜디','애플 브랜디']],['보드카 · 진 · 럼 · 데킬라',['보드카','드라이 진','라이트 럼','바카디 럼 화이트','데킬라']],['전통주',['감홍로 (40도)','진도 홍주 (40도)','안동 소주 (35도)','금산 인삼주 (43도)','선운산 복분자주']],['리큐르',['트리플 섹','블루 큐라소','그랑 마니에르','드람부이','베네딕틴 DOM','커피 리큐르 (깔루아)','베일리스 아이리시 크림','크렘 드 카카오 (브라운)','크렘 드 카카오 (화이트)','크렘 드 망트 (그린)','크렘 드 망트 (화이트)','크렘 드 카시스','체리 브랜디','애프리콧 브랜디','애플 퍼커','멜론 리큐르 (미도리)','바나나 리큐르','코코넛 럼 (말리부)']],['베르무트 · 비터 · 와인',['스위트 베르무트','드라이 베르무트','캄파리','앙고스투라 비터','화이트 와인']],['주스',['레몬 주스','라임 주스','생레몬 착즙','오렌지 주스','파인애플 주스','크랜베리 주스','자몽 주스','청포도 주스']],['시럽 · 감미료 · 믹스',['설탕(파우더)','그레나딘 시럽','라즈베리 시럽','스윗 & 사워 믹스','피나 콜라다 믹스','우유']],['탄산음료',['소다수','진저 에일','콜라','스프라이트']]]:[
+['진 · 보드카',['진','올드 톰 진','보드카','시트론 보드카','바닐라 보드카']],
+['럼',['화이트 럼','숙성 럼','블렌디드 숙성 럼','골드 자메이카 럼','앰버 자메이카 럼','자메이카 럼','다크 자메이카 럼','자메이카 오버프루프 화이트 럼','골드 푸에르토리코 럼','데메라라 럼','블랙스트랩 럼','고슬링스 럼','마르티니크 럼','럼 아그리콜 (마르티니크)','하바나 클럽 프로푼도','하바나 클럽 스모키']],
+['위스키',['버번 위스키','라이 위스키','스카치 위스키','아일라 싱글 몰트 (라가불린 16년)','아이리시 위스키']],
+['테킬라 · 메스칼',['테킬라','메스칼']],
+['브랜디 · 기타 증류주',['코냑','브랜디','칼바도스','피스코','카샤사','그라파','쿠바 아과르디엔테']],
+['오렌지 · 과일 리큐어',['트리플 섹','쿠앵트로','오렌지 큐라소','그랑 마니에르','마라스키노','애프리콧 브랜디','체리 브랜디','피치 브랜디','피치 슈냅스','라즈베리 리큐어','패션프루트 리큐어','크렘 드 카시스','크렘 드 뮈르']],
+['허브 · 기타 리큐어',['크렘 드 카카오 (브라운)','크렘 드 카카오 (화이트)','크렘 드 망트 (그린)','크렘 드 망트 (화이트)','크렘 드 비올렛','커피 리큐어','아마레토','프랑젤리코','드람부이','베네딕틴 DOM','그린 샤르트뢰즈','옐로 샤르트뢰즈','압생트','페르노','팔레르넘','올스파이스 드램','엘더플라워 코디얼','캐모마일 코디얼']],
+['아페리티보 · 베르무트 · 비터스',['캄파리','아페롤','시나','아마로 노니노','페르넷 브랑카','스위트 베르무트','드라이 베르무트','릴레 블랑','앙고스투라 비터스','오렌지 비터스','페이쇼드 비터스','아로마틱 비터스']],
+['와인 · 스파클링',['샴페인','프로세코','스파클링 와인','드라이 화이트 와인','레드 와인','토니 포트','아몬티야도 셰리','팔로 코르타도 셰리']],
+['주스 · 퓨레',['레몬 주스','라임 주스','오렌지 주스','파인애플 주스','자몽 주스','크랜베리 주스','토마토 주스','사탕수수 주스','백도 퓨레','패션프루트 퓨레']],
+['시럽 · 감미료',['슈거 시럽','꿀 시럽','꿀 믹스 (캐모마일)','생꿀','데메라라 시럽','그레나딘 시럽','라즈베리 시럽','패션프루트 시럽','오르자 시럽','아가베 시럽','돈스 믹스','설탕','각설탕','바닐라 설탕']],
+['크림 · 달걀 · 커피',['생크림','코코넛 크림','달걀흰자','달걀노른자','에스프레소','핫 커피']],
+['탄산 · 물',['소다수','콜라','진저 에일','진저 비어','핑크 자몽 소다','물']],
+['생과일 · 허브 · 양념',['라임 (통)','오렌지 휠','레몬 휠','파인애플 조각','민트 잎','민트 줄기','바질 잎','생강 슬라이스','홍고추 슬라이스','정향','소금','우스터 소스','타바스코·셀러리 솔트·후추','오렌지 플라워 워터','바닐라 익스트랙']]];
+{const all=[...new Set(D.flatMap(c=>c.ing.flatMap(e=>e.alts)))],had=new Set(CATS.flatMap(c=>c[1])),rest=all.filter(n=>!had.has(n));if(rest.length)CATS.push(['기타',rest])}
+const GG=SET==='jjg'?[['슬라이스',[['레몬 슬라이스','레몬'],['라임 슬라이스','라임'],['오렌지 슬라이스','오렌지'],['사과 슬라이스','사과']]],['웨지',[['레몬 웨지','레몬'],['라임 웨지','라임'],['파인애플 웨지','파인애플']]],['껍질 트위스트',[['레몬 껍질 트위스트','레몬'],['라임 껍질 트위스트','라임'],['오렌지 껍질 트위스트','오렌지']]],['열매',[['체리','체리'],['그린 올리브','올리브']]],['허브 · 채소',[]],['기타',[['넛맥 파우더','넛맥 파우더'],['소금 리밍','소금 리밍'],['없음','없음']]]]:[['슬라이스',[['레몬 슬라이스','레몬'],['라임 슬라이스','라임'],['오렌지 슬라이스','오렌지']]],['웨지',[['레몬 웨지','레몬'],['라임 웨지','라임'],['오렌지 웨지','오렌지']]],['제스트',[['레몬 제스트','레몬'],['라임 제스트','라임'],['오렌지 제스트','오렌지'],['레몬 스파이럴','레몬 스파이럴'],['시트러스','시트러스']]],['과일',[['체리','체리'],['그린 올리브','올리브'],['파인애플','파인애플'],['블랙베리','블랙베리'],['라즈베리','라즈베리'],['베리','베리'],['패션프루트','패션프루트'],['청포도','청포도']]],['허브 · 채소',[['민트','민트'],['셀러리','셀러리'],['홍고추','홍고추'],['생강 캔디','생강 캔디']]],['기타',[['넛맥','넛맥'],['커피 원두','커피 원두'],['소금 리밍','소금 리밍'],['설탕 리밍','설탕 리밍'],['비터스 몇 방울','비터스'],['없음','없음']]]];
+{const had=new Set(GG.flatMap(g=>g[1].map(x=>x[0]))),rest=[...new Set(D.flatMap(c=>c.gp.flatMap(g=>g.alts)))].filter(v=>!had.has(v));if(rest.length)GG[5][1].unshift(...rest.map(v=>[v,v]))}
+/* which units each ingredient is ever measured in, across all recipes */
+const UNITS={};D.forEach(c=>c.ing.forEach(e=>e.alts.forEach(n=>(UNITS[n]=UNITS[n]||new Set()).add(ucls(e.a)))));
+const amtIdx=n=>AMTALL.map((a,j)=>j).filter(j=>(UNITS[n]||new Set(['ml'])).has(ucls(AMTALL[j])));
+const FKEYS=SET==='jjg'?{all:'전체',base:'베이스',method:'조주법',glass:'글라스'}:{all:'전체',cat:'IBA 분류',base:'베이스',method:'조주법',glass:'글라스'};
+const fvals=k=>k==='cat'?['U','C','N']:k==='base'?BASES:k==='method'?METHODS:k==='glass'?[...GK,'none']:[];
+const fhit=(c,k,v)=>k==='method'?c.ms.includes(v):k==='glass'?(c.glass||'none')===v:c[k]===v;
+const flab=(k,v)=>k==='cat'?CATN[v]:k==='glass'?(G[v]||NOG).n:v;
+if(!FKEYS[S.fk]||(S.fk!=='all'&&!fvals(S.fk).includes(S.fv))){S.fk='all';S.fv=''}
+const order=()=>D.filter(c=>S.fk==='all'||fhit(c,S.fk,S.fv)).map(c=>c.id);
+let mkOrd=order(),mkI=0,seen=new Set(),M=null;
+function gIcon(k){const g=G[k];return`<svg viewBox="0 0 120 150" aria-hidden="true"><path d="${g.bowl}" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/>${g.handle?`<path d="${g.handle}" fill="none" stroke="currentColor" stroke-width="9"/>`:''}${g.stem?`<line x1="60" y1="${g.b}" x2="60" y2="140" stroke="currentColor" stroke-width="9"/><line x1="38" y1="144" x2="82" y2="144" stroke="currentColor" stroke-width="9"/>`:''}</svg>`}
+function setup(){
+  const c=D.find(x=>x.id===mkOrd[mkI]);seen.add(c.id);
+  S.open=[];save();delete mkEl.dataset.id;
+  M={c,method:new Set(),glass:null,garnish:new Set(),ing:new Map(),done:false,win:false,miss:false};
+  renderMake();
+}
+const findE=n=>M.c.ing.find(e=>e.alts.includes(n));
+const okAmt=(n,j)=>{const e=findE(n);return!!e&&j>=0&&String(AMTALL[j])===String(e.a)};
+const isRight=(f,v)=>{const c=M.c;return f==='method'?c.ms.includes(v):f==='glass'?v===c.glass:f==='garnish'?(v==='없음'?c.gp.every(g=>g.opt):c.gp.some(g=>g.alts.includes(v))):!!findE(v)};
+const eOk=e=>{const p=e.alts.filter(n=>M.ing.has(n));return p.length===0?e.opt:p.length===1&&okAmt(p[0],M.ing.get(p[0]))};
+function grade(){const c=M.c,sel=[...M.garnish];
+  const gOk=sel.includes('없음')?(sel.length===1&&c.gp.every(g=>g.opt)):sel.length>0&&sel.every(v=>c.gp.some(g=>g.alts.includes(v)))&&c.gp.every(g=>{const k=sel.filter(x=>g.alts.includes(x)).length;return k<=1&&(g.opt||k===1)});
+  return{method:M.method.size===c.ms.length&&c.ms.every(m=>M.method.has(m)),glass:c.glass===null||M.glass===c.glass,garnish:gOk,
+  ing:[...M.ing.keys()].every(n=>findE(n))&&c.ing.every(eOk)}}
+function renderMake(){
+  const c=M.c,d=M.done,r=grade();
+  const cls=f=>r[f]?'ok':d?'ng':'',tag=(f,hint)=>f==='glass'&&c.glass===null?'<span>IBA 지정 없음 · 통과</span>':f==='glass'&&r[f]?`<span>정답 · ${esc(G[c.glass].n)}</span>`:r[f]?'<span>정답</span>':d?'<span>오답</span>':hint?`<span>${hint}</span>`:'';
+  const on=(f,v)=>f==='glass'?M.glass===v:M[f].has(v);
+  const chip=(f,v,label,x='')=>{const p=on(f,v),ok=isRight(f,v);return`<button class="ch${x}${p?(ok?' good':' bad'):''}${d&&ok&&!p?' ans':''}" data-f="${f}" data-v="${esc(v)}" aria-pressed="${p}" ${d||r[f]?'disabled':''}>${label}</button>`};
+  const rows=[...M.ing].map(([n,k])=>[n,k,0,n]);
+  if(d)c.ing.forEach(e=>{if(!e.alts.some(n=>M.ing.has(n)))rows.push([e.alts[0],AMTALL.findIndex(a=>String(a)===String(e.a)),e.opt?2:1,e.alts.join(' 또는 ')])});
+  const picked=rows.map(([n,k,miss,label])=>{const st=miss?' ansrow':!findE(n)?' bad':k<0?'':okAmt(n,k)?' good':' bad';
+    return`<li class="${st}"><span>${esc(label)}${miss===1?' <small>빠진 재료</small>':miss===2?' <small>선택 재료</small>':''}</span>${d||r.ing?'':`<button class="rm" data-rm="${esc(n)}" aria-label="${esc(n)} 빼기">빼기</button>`}<div class="amts" role="group" aria-label="${esc(n)} 용량">${amtIdx(n).map(j=>`<button class="am${d&&okAmt(n,j)&&k!==j?' ans':''}" data-n="${esc(n)}" data-am="${j}" aria-pressed="${k===j}" ${d||r.ing?'disabled':''}>${esc(fmt(AMTALL[j]))}</button>`).join('')}</div></li>`}).join('');
+  const cats=CATS.map(([lab,ns])=>{const shut=!S.open.includes(lab)&&!(d&&ns.some(v=>findE(v))),cnt=ns.filter(v=>M.ing.has(v)).length;
+    return`<div class="cat"><button class="cath" data-cat="${esc(lab)}" aria-expanded="${!shut}"><i></i>${esc(lab)}<small>${ns.length}가지${cnt?` · ${cnt}개 고름`:''}</small></button>${shut?'':`<div class="chips">${ns.map(v=>chip('ing',v,esc(v),' sm')).join('')}</div>`}</div>`}).join('');
+  const n=Object.values(r).filter(Boolean).length,reqE=c.ing.filter(e=>!e.opt),okN=reqE.filter(e=>{const p=e.alts.filter(x=>M.ing.has(x));return p.length===1&&okAmt(p[0],M.ing.get(p[0]))}).length;
+  const pills=[['method','조주법'],['glass','글라스'],['garnish','가니쉬'],['ing',`재료 ${r.ing?reqE.length:okN}/${reqE.length}`]].map(([f,t])=>`<span class="pill${r[f]?' on':''}">${r[f]?'✓ ':''}${t}</span>`).join('');
+  const ob=mkEl.querySelector('.ingbox'),keep=ob&&mkEl.dataset.id===c.id?ob.scrollTop:0;
+  mkEl.dataset.id=c.id;
+  mkEl.innerHTML=`<div class="mkhead"><div><div class="meta">${c.cat?`<span class="chip">${esc(CATK[c.cat])}</span>`:''}<span class="chip">${esc(c.base)}</span><span>${mkI+1} / ${mkOrd.length} · ${esc(c.en)}</span>${isK(c)?'<span class="chip ok">외움</span>':''}</div><h2>${esc(c.ko)}</h2></div>
+  <div class="nav"><select id="mkKey" aria-label="문제 범위 기준">${Object.entries(FKEYS).map(([k,t])=>`<option value="${k}" ${S.fk===k?'selected':''}>${k==='all'?`전체 ${D.length}종`:t+'별'}</option>`).join('')}</select>${S.fk==='all'?'':`<select id="mkVal" aria-label="문제 범위">${fvals(S.fk).map(v=>[v,D.filter(c=>fhit(c,S.fk,v)).length]).filter(x=>x[1]).map(([v,n])=>`<option value="${esc(v)}" ${S.fv===v?'selected':''}>${esc(flab(S.fk,v))} · ${n}</option>`).join('')}</select>`}<button class="btn" id="mkPrev">이전</button><button class="btn${d?' main':''}" id="mkNext">다음</button><button class="btn" id="mkShuf">순서 섞기</button><button class="btn${d?'':' main'}" id="mkAny">아무거나</button></div></div>
+  <div class="mkbar ${d?(M.win&&!M.miss?'win':'lose'):''}"><div class="sc"><div class="pills">${pills}</div>${d?(M.win?(M.miss?'다 맞혔어요. 틀린 적이 있어서 “헷갈리는 것”에 담았어요':'한 번에 맞혀서 “외움”으로 표시했어요'):'정답을 확인했어요. “헷갈리는 것”에 담았어요'):'고르는 즉시 초록은 정답, 빨강은 오답이에요. 맞힌 칸은 잠겨요'}</div>
+  ${d?'':'<button class="btn" id="mkShow">정답 보기</button>'}<button class="btn" id="mkRe">다시 풀기</button></div>
+  <div class="panels${d?' rev':''}">
+   <div class="lcol">
+    <div class="pn ${cls('method')}"><h3>조주법 ${tag('method','중복 선택 가능')}</h3><div class="chips">${METHODS.map(v=>chip('method',v,esc(v))).join('')}</div></div>
+    <div class="pn ${cls('glass')}"><h3>글라스 ${tag('glass')}</h3><div class="gtiles">${GK.map(k=>chip('glass',k,gIcon(k)+`<span>${esc(G[k].s)}</span>`,' gt')).join('')}</div></div>
+    <div class="pn ${cls('garnish')}"><h3>가니쉬 ${tag('garnish','중복 선택 가능')}</h3>${GG.filter(g=>g[1].length).map(([lab,vs])=>`<div class="gg"><span class="gl">${esc(lab)}</span><div class="chips">${vs.map(([v,t])=>chip('garnish',v,esc(t),' sm')).join('')}</div></div>`).join('')}${d&&c.gp.length?`<div class="fix" style="margin-top:8px">정답: ${esc(c.garnish)}</div>`:''}</div>
+   </div>
+    <div class="pn ${cls('ing')}"><h3>재료와 용량 ${tag('ing','재료를 고르고 용량을 정하세요')}</h3>
+    <div class="ingwrap"><div class="ingbox">${cats}</div><div class="pickcol">${picked?`<ul class="picked">${picked}</ul>`:`<p class="fix pick0">재료를 누르면 여기에 담기고, 용량을 고를 수 있어요.</p>`}</div></div></div>
+  </div>
+`;
+  const nb=mkEl.querySelector('.ingbox');if(nb)nb.scrollTop=keep;
+}
+function after(){const r=grade();if(r.method&&r.glass&&r.garnish&&r.ing){M.done=true;M.win=true;mark(M.c,!M.miss)}renderMake()}
+mkEl.addEventListener('change',e=>{const t=e.target;if(t.id==='mkKey'){S.fk=t.value;S.fv=S.fk==='all'?'':fvals(S.fk).find(v=>D.some(c=>fhit(c,S.fk,v)))}else if(t.id==='mkVal')S.fv=t.value;else return;save();mkOrd=order();mkI=0;seen=new Set();setup()});
+mkEl.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const f=b.dataset.f,L=mkOrd.length;
+  if(b.dataset.cat!==undefined){const l=b.dataset.cat;S.open=S.open.includes(l)?S.open.filter(x=>x!==l):[...S.open,l];save();renderMake();return}
+  if(b.dataset.am!==undefined&&!M.done){const j=+b.dataset.am;M.ing.set(b.dataset.n,j);if(!okAmt(b.dataset.n,j))M.miss=true;after();return}
+  if(f&&!M.done){const v=b.dataset.v;let added=false;
+    if(f==='ing'){if(M.ing.has(v))M.ing.delete(v);else{const js=amtIdx(v);M.ing.set(v,js.length===1?js[0]:-1);added=true;if(js.length===1&&!okAmt(v,js[0]))M.miss=true}}
+    else if(f==='glass'){added=M.glass!==v;M.glass=added?v:null}
+    else if(f==='garnish'){if(M.garnish.has(v))M.garnish.delete(v);else{if(v==='없음')M.garnish.clear();else M.garnish.delete('없음');M.garnish.add(v);added=true}}
+    else{if(M[f].has(v))M[f].delete(v);else{M[f].add(v);added=true}}
+    if(added&&!isRight(f,v))M.miss=true;
+    after();return}
+  if(b.dataset.rm){M.ing.delete(b.dataset.rm);renderMake();return}
+  if(b.id==='mkPrev'){mkI=(mkI+L-1)%L;setup()}
+  if(b.id==='mkNext'){mkI=(mkI+1)%L;setup()}
+  if(b.id==='mkShuf'){const cur=M.c.id;mkOrd=fy(mkOrd);if(L>1&&mkOrd[0]===cur)[mkOrd[0],mkOrd[1]]=[mkOrd[1],mkOrd[0]];mkI=0;seen=new Set();setup()}
+  if(b.id==='mkAny'){const cur=M.c.id;let left=mkOrd.filter(id=>!seen.has(id)&&id!==cur);if(!left.length){seen=new Set([cur]);left=mkOrd.filter(id=>id!==cur)}if(left.length)mkI=mkOrd.indexOf(left[Math.floor(Math.random()*left.length)]);setup()}
+  if(b.id==='mkRe')setup();
+  if(b.id==='mkShow'){M.done=true;M.win=false;mark(M.c,false);renderMake()}
+});
+
+/* rounds log */
+const logEl=document.getElementById('log');
+function renderLog(){
+  const all=Object.values(S.sessions).filter(x=>nres(x)||x.id===S.cur).sort((a,b)=>a.st-b.st);
+  const no=new Map(all.map(x=>[x.id,roundNo(x.id)]));
+  const name=id=>(D.find(c=>c.id===id)||{}).ko;
+  logEl.innerHTML=all.slice().reverse().map(x=>{const v=Object.entries(x.r),k=v.filter(e=>e[1].s==='k'),w=v.filter(e=>e[1].s==='w'),acc=v.length?Math.round(k.length/v.length*100):0,cur=x.id===S.cur;
+    return`<article class="rd${cur?' cur':''}"><div class="rdh"><h3>${no.get(x.id)}회차</h3><span>${cur?'진행 중 · ':''}${fdt(x.st)}${x.en?' – '+(new Date(x.en).toDateString()===new Date(x.st).toDateString()?ftm(x.en):fdt(x.en)):''}</span></div>
+    <div class="rdn"><div><b>${v.length}</b>풀이</div><div><b>${k.length}</b>한 번에 맞힘</div><div><b>${w.length}</b>헷갈림</div><div><b>${acc}%</b>정답률</div></div>
+    <div class="bar2"><i style="width:${acc}%"></i></div>
+    ${w.length?`<div class="rdw"><span>헷갈린 칵테일</span>${w.map(e=>name(e[0])).filter(Boolean).map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:cur&&!v.length?'<p class="fix">아직 푼 칵테일이 없어요. 조주 실습에서 풀면 여기에 쌓여요.</p>':''}</article>`}).join('')||'<div class="empty">아직 기록이 없어요.</div>';
+}
+
+/* views */
+let view='make';
+const VIEWS=['make','list','log'];
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'make';
+  document.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===view));
+  VIEWS.forEach(v=>document.getElementById('v-'+v).hidden=v!==view);
+  if(view==='make'){if(M)renderMake();else setup()}
+  if(view==='list')renderList();if(view==='log')renderLog()}
+document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{location.hash=t.dataset.v});
+window.addEventListener('hashchange',route);
+document.querySelectorAll('[data-set]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.set===SET);b.onclick=()=>{if(b.dataset.set===SET)return;try{localStorage.setItem('ckset',b.dataset.set)}catch(e){}location.reload()}});
+if(SET==='jjg'){document.getElementById('hTitle').textContent='조주기능사 칵테일 암기장';document.getElementById('hSub').textContent='조주기능사 실기 · 2025 개정 표준 레시피 40종 · 용량 oz';
+  const o=document.querySelector('#grp option[value=cat]');if(o){o.remove();grp.value='base'}
+  document.querySelector('.foot').textContent='2025년 개정 조주기능사 실기 표준 레시피(40종) 기준으로 정리했습니다. 용량은 oz 기준입니다. 시험 직전에는 큐넷 공개 자료나 최신 교재와 한 번 대조해 보세요. 풀이 기록은 레시피 세트별·회차별로 로그인한 내 계정에 저장되어 다른 기기에서도 이어집니다(나만 볼 수 있어요).'}
+let RCOL=null;const busy={},again={};
+function pushS(id){if(!RCOL)return;const x=S.sessions[id];if(!x||!nres(x))return;if(busy[id]){again[id]=1;return}busy[id]=1;
+  Promise.resolve(RCOL.doc(id).set({id:x.id,st:x.st,en:x.en,u:x.u,r:x.r})).catch(()=>{}).finally(()=>{busy[id]=0;if(again[id]){again[id]=0;pushS(id)}})}
+const syncTxt=t=>{const el=document.getElementById('syncTxt');if(el)el.textContent=t};
+async function startSync(){
+  try{
+    const db=await window.claude.use('db'),user=await window.claude.use('user');if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    RCOL=db.collection('data/users/'+id+'/lists/rounds-'+SET);
+    RCOL.onSnapshot(snap=>{
+      if(snap.metadata&&snap.metadata.fromCache)return;
+      const R={};(snap.docs||[]).forEach(d=>{const x=d.data();if(x&&x.id)R[x.id]=x});let changed=false;
+      for(const k in R){const r=R[k],l=S.sessions[k];
+        if(!l){S.sessions[k]=JSON.parse(JSON.stringify(r));changed=true;continue}
+        for(const c in r.r||{}){if(!l.r[c]||r.r[c].t>l.r[c].t){l.r[c]=r.r[c];changed=true}}
+        if(r.en&&!l.en){l.en=r.en;changed=true}if(r.u>l.u)l.u=r.u}
+      if(!nres(cs())){const open=Object.values(S.sessions).filter(x=>!x.en&&x.id!==S.cur&&nres(x)).sort((a,b)=>b.st-a.st)[0];if(open){delete S.sessions[S.cur];S.cur=open.id;changed=true}}
+      if(cs().en){newSess();changed=true}
+      for(const k in S.sessions){const l=S.sessions[k],r=R[k];if(nres(l)&&(!r||(l.en&&!r.en)||Object.keys(l.r).some(c=>!r.r||!r.r[c]||l.r[c].t>r.r[c].t)))pushS(k)}
+      if(changed){save();prog();rerender()}
+      syncTxt('내 계정에 저장 · 다른 기기와 동기화돼요');
+    },()=>{});
+  }catch(e){}
+}
+document.getElementById('newSess').onclick=()=>{if(!nres(cs()))return;if(armNew){endSess()}else{armNew=1;prog();setTimeout(()=>{if(armNew){armNew=0;prog()}},4000)}};
+prog();route();
+if(window.claude&&window.claude.use)startSync();
+}
+</script>
+</body>
+</html>
